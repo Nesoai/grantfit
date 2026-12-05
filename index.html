@@ -244,7 +244,7 @@ footer{border-top:1px solid var(--line);padding:20px 18px;font-size:12px;color:v
   <dt>How long does grant funding actually take to arrive?</dt>
   <dd>Plan on three to nine months from application to money in the account for most federal and state programs, and six to twelve weeks for foundations. Grants rarely solve a cash problem you have this quarter. If the need is immediate, lending channels are the realistic answer.</dd>
 </dl>
-<p class="nqa-foot">GrantFit is free to run in your browser with no account, and it installs — see below to put it on your phone or desktop.  Pro comes with the Tools Pro pass for all eight NESO tools (options and prices at nesohq.com/tools-pro): it adds the printable exhibit, editing and depth, and you can cancel any month. Built by <a href="https://nesohq.com/">NESO</a>, an advisory and tools practice for business and real estate. Questions: <a href="https://neso-queue.nesoai-us.workers.dev/form/intake?source=tool-grantfit">send them here</a>.</p>
+<p class="nqa-foot">GrantFit is free to run in your browser with no account, and it installs — see below to put it on your phone or desktop.  Pro is $19 a month on its own, or comes with the Tools Pro pass for all eight NESO tools (nesohq.com/tools-pro): it adds the printable exhibit, editing and depth, and you can cancel any month. Built by <a href="https://nesohq.com/">NESO</a>, an advisory and tools practice for business and real estate. Questions: <a href="https://neso-queue.nesoai-us.workers.dev/form/intake?source=tool-grantfit">send them here</a>.</p>
 </section>
 <footer><span class="np">GrantFit &middot; v1.13 &middot; <a href="https://neso-queue.nesoai-us.workers.dev/form/feedback?source=grantfit" target="_blank" rel="noopener">Feedback</a> &middot; &copy; 2026 NESO &mdash; all rights reserved &middot; </span>Educational guidance only. Verify eligibility with each funder. Sister tools: <a href="https://planforge.nesohq.com/">PlanForge</a> + <a href="https://marketscope.nesohq.com/">MarketScope</a>.</footer>
 <div id="modal"><div id="mcard"><button class="closex" id="mClose">&times;</button><h2 id="mTitle"></h2><div id="mBody"></div></div></div>
@@ -258,7 +258,7 @@ footer{border-top:1px solid var(--line);padding:20px 18px;font-size:12px;color:v
 <script>
 /* ============ GRANTFIT v1.0 ============ */
 const BUY_URL="https://nesohq.gumroad.com/l/niyhs"; // the Tools Pro pass: Pro in all eight NESO tools
-const TOOL_BUY="https://nesohq.gumroad.com/l/eqhsmc", TOOL_LIVE=false; // GrantFit Pro on its own, $19 a month (a principal, 4 Dec 2026); TOOL_LIVE turns true once a principal publishes it
+const TOOL_BUY="https://nesohq.gumroad.com/l/eqhsmc", TOOL_LIVE=true; // GrantFit Pro on its own, $19 a month (a principal, 4 Dec 2026); published 4 Dec 2026 after a principal's yes
 const PASS_PRICE=Date.now()<Date.parse("2027-01-01T00:00:00-06:00")?"$29 a month":"$59 a month"; // the pass is $59 a month from 1 Jan 2027; December members keep their price
 const PRICE_TXT=TOOL_LIVE?"from $19 a month":PASS_PRICE;
 try{const pv=document.querySelector('#probar .pv');if(pv)pv.innerHTML='&#11088; Pro &mdash; '+(TOOL_LIVE?'$19 a month, or all eight tools in the pass':PASS_PRICE+', all eight tools');}catch(e){}
