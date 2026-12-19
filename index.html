@@ -205,6 +205,19 @@ header .pill.pro{background:var(--orange);color:#221203}
 .ctac{background:transparent;color:#dfe6ec;border:0;text-decoration:underline;font-size:12.5px;cursor:pointer;font-family:inherit;padding:4px 0;margin-right:12px}
 .ctac.w{background:#fff;color:#14202b;text-decoration:none;border-radius:999px;padding:7px 14px;font-weight:700}
 @media print{header,#inputs,.procta,.apply.lk,.sbtns{display:none!important}.sheet{box-shadow:none;border:0}}
+
+/* simpler: one report, channels open in place */
+.verdict,.lockedsec:not(.procta){display:none}
+.sv{font-size:13.5px;color:var(--ink);margin-top:10px;max-width:70ch}.sv b{color:#14202b}
+.tapnote{font-size:12px;color:var(--dim);margin-top:4px}
+.crow{cursor:pointer}.crow:hover td{background:#faf8f4}.crow .cv{width:22px;color:var(--faint);transition:transform .15s}.crow.open .cv{transform:rotate(180deg)}
+.drow{display:none}.drow.open{display:table-row}.drow td{padding:0 6px 12px;border-bottom:1px solid #f0ece5}
+.chan.dt{border:0;padding:4px 0 0;margin:0;box-shadow:none;background:transparent}
+.steps{background:#f6f3ec;border-radius:12px;padding:14px 16px;margin-top:16px}
+.steps ol{margin:8px 0 0 18px;font-size:13.5px}.steps li{margin:6px 0}
+.opnow{display:inline-block;margin-top:8px;font-weight:700;font-size:13px;color:#1d4ed8;text-decoration:none}
+details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}details.more summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--dim)}
+@media print{.drow{display:table-row!important}.cv,.tapnote{display:none}}
 </style>
 </head>
 <body>
@@ -237,8 +250,6 @@ header .pill.pro{background:var(--orange);color:#221203}
     <button class="exbtn" id="exBtn">Load an example organization and see a finished report</button>
     <div class="exbanner" id="exBanner"><b>Pawtucket Makers Alliance</b> &mdash; a two-year-old Rhode Island nonprofit seeking $25k&ndash;$100k for workforce programs. See where its real odds are &mdash; then tap your own answers; they replace it instantly.</div>
 
-    <label class="lbl" for="nameIn">Organization name</label>
-    <input class="tin" id="nameIn" placeholder="Your organization" maxlength="80">
     <label class="lbl">What kind of organization?</label>
     <div class="segrow" id="orgRow"></div>
 
@@ -257,9 +268,13 @@ header .pill.pro{background:var(--orange);color:#221203}
       <div class="segrow" id="geoRow"></div>
     </div>
 
+    <details class="more" id="moreBox"><summary>More details (optional)</summary>
+    <label class="lbl" for="nameIn">Organization name</label>
+    <input class="tin" id="nameIn" placeholder="Your organization" maxlength="80">
     <label class="lbl">Certifications (tap all that apply)</label>
     <div class="segrow" id="certRow"></div>
     <div class="mini">Minority/Women/Disadvantaged Business Enterprise, veteran-owned, and federal small-business certifications open set-aside doors.</div>
+    </details>
 
     <button id="runBtn">Find my fit &rarr;</button>
     <p class="mini" style="margin-top:10px">Educational guidance from general program patterns &mdash; not a guarantee of funding or eligibility. Programs change; verify with each funder. Nothing you enter leaves this device.</p>
@@ -477,17 +492,24 @@ const APPLY={
 };
 const LBL=(arr,k)=>((arr.find(x=>x[0]===k)||[])[1]||'').replace(/&#\d+;\s*/g,'');
 function fitWord(n){return n>=70?'Strong':n>=50?'Workable':'Long shot';}
-function sheetHTML(scored,st){
+function sheetHTML(scored,st,DET,V){
   const name=(($('nameIn')||{}).value||'').trim();
   const prof=[LBL(ORGS,ORG),LBL(USES,USE),LBL(AMTS,AMT),LBL(AGES,AGE),(st?st+' \u00b7 ':'')+LBL(GEOS,GEO)].filter(Boolean).join(' \u00b7 ');
   const worth=scored.filter(x=>x.s>=50).length, top=scored[0];
-  const rows=scored.map((x,i)=>`<tr><td class="rk">${i+1}</td><td><span class="dot" style="background:${CCOL[x.k]}"></span>${CH[x.k].n.replace(/ \(.*\)/,'')}</td>
-    <td class="fb"><i style="width:${x.s}%;background:${CCOL[x.k]}"></i></td><td class="sc">${x.s}</td><td class="fw fw-${fitWord(x.s).replace(' ','')}">${fitWord(x.s)}</td></tr>`).join('');
+  const rows=scored.map((x,i)=>`<tr class="crow${i===0?' open':''}" data-k="${x.k}" tabindex="0" aria-expanded="${i===0}"><td class="rk">${i+1}</td><td><span class="dot" style="background:${CCOL[x.k]}"></span>${CH[x.k].n.replace(/ \(.*\)/,'')}</td>
+    <td class="fb"><i style="width:${x.s}%;background:${CCOL[x.k]}"></i></td><td class="sc">${x.s}</td><td class="fw fw-${fitWord(x.s).replace(' ','')}">${fitWord(x.s)}</td><td class="cv">&#9662;</td></tr>
+    <tr class="drow${i===0?' open':''}" data-k="${x.k}"><td></td><td colspan="5">${(DET||{})[x.k]||''}</td></tr>`).join('');
+  const sam=scored.slice(0,3).some(x=>x.k==='fed'||x.k==='sbir');
+  const steps=[[CH[top.k].n.replace(/ \(.*\)/,''),CH[top.k].plays[0]],[CH[(scored[1]||top).k].n.replace(/ \(.*\)/,''),CH[(scored[1]||top).k].plays[0]],
+    ['Get ready',sam&&!/SAM\.gov/.test(CH[(scored[1]||top).k].plays[0]+CH[top.k].plays[0])?'Register in SAM.gov and get your UEI now: federal applications can\u2019t be submitted without it, and it can take weeks.':'Write one page of outcomes: who you served and what changed, in numbers. Every funder asks for it.']];
   return `<div class="sheet" id="sheet">
-    <div class="shd"><div><div class="sk">Funding fit report, updates as you answer</div><h1 class="sn">${name?name.replace(/</g,'&lt;'):'Your organization'}</h1><div class="sp">${prof}</div></div>
+    <div class="shd"><div><div class="sk">Funding fit report, updates as you answer</div><h1 class="sn">${name?name.replace(/</g,'&lt;'):'Your organization'}</h1><div class="sp">${prof}</div>${V?`<p class="sv"><b>${V[0]}</b> ${V[1]}</p>`:''}</div>
       <div class="sr2"><div class="sk">Top channel</div><div class="tb">${CH[top.k].n.replace(/ \(.*\)/,'')}</div><div class="ts">${top.s} <small>of 100</small></div></div></div>
     <div class="sbar">${scored.map(x=>`<i style="flex:${Math.max(4,x.s)};background:${CCOL[x.k]}"></i>`).join('')}</div>
-    <table class="stab"><thead><tr><th></th><th>Funding channel</th><th>Fit</th><th>Score</th><th>Read</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="tapnote">Tap a channel for why it fits, what to watch for, your first move and where to apply.</div>
+    <table class="stab"><thead><tr><th></th><th>Funding channel</th><th>Fit</th><th>Score</th><th>Read</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="steps"><div class="sk">Your next three steps this week</div><ol>${steps.map(x=>`<li><b>${x[0]}:</b> ${x[1]}</li>`).join('')}</ol>
+      <a class="opnow" href="${OPPS_URL}" target="_blank" rel="noopener">Open grants and bids${st?' near '+st:''} &rarr;</a></div>
     <div class="smet"><div><div class="sk">Channels worth working</div><b>${worth} of 7</b></div><div><div class="sk">Work first</div><b>${CH[top.k].n.replace(/ \(.*\)/,'')}</b></div><div><div class="sk">Then hedge with</div><b>${CH[(scored[1]||top).k].n.replace(/ \(.*\)/,'')}</b></div></div>
     <div class="rowbtns sbtns"><button class="pribtn" id="printBtn">Print the funding report${S.pro?'':' (Pro)'}</button><button class="smallbtn" id="shareBtn">Share</button></div>
     <div class="snote">Prepared with GrantFit by NESO. Educational guidance from general program patterns, not a guarantee of funding or eligibility. Verify with each funder.</div>
@@ -545,15 +567,14 @@ function run(){
      its bar, why it scored that way, and what to watch. What Pro buys is the
      MOVES — the part that is worth money and is genuinely additional. */
   const freeCount=3;
+  const DET={};
   const cards=scored.map((x,i)=>{
     const c=CH[x.k];
     const lk=!S.pro&&i>=freeCount;              /* moves hidden, analysis shown */
     const whys=c.why().map(w=>`<li>${w}</li>`).join('');
     const plays=S.pro?c.plays:c.plays.slice(0,1);
     const playHTML=plays.map((p,j)=>`<div class="play"><b>Move ${j+1}:</b> ${p}</div>`).join('');
-    return `<div class="chan${lk?' lk':''}" style="border-left:4px solid ${CCOL[x.k]}">
-      <div class="ch-top"><span class="ch-e">${c.e}</span><h4>${i+1}. ${c.n}</h4><span class="score" style="color:${CCOL[x.k]}">${x.s}</span></div>
-      <div class="bar"><i style="width:${x.s}%;background:${CCOL[x.k]}"></i></div>
+    DET[x.k]=`<div class="chan dt${lk?' lk':''}">
       <ul>${whys}</ul>
       <div class="watch">&#9888; ${c.watch}</div>
       ${lk
@@ -562,6 +583,7 @@ function run(){
       ${S.pro?`<div class="apply"><b>Where to apply</b>${(APPLY[x.k]||[]).map(a=>`<a href="${a[1]}" target="_blank" rel="noopener">${a[0]} &rarr;</a>`).join('')}</div>`
         :`<div class="apply lk"><b>Where to apply</b><span>&#128274; ${(APPLY[x.k]||[]).length} official page${(APPLY[x.k]||[]).length===1?'':'s'} to apply or register, in Pro</span></div>`}
     </div>`;
+    return '';
   }).join('');
 
   /* Every channel is on the page now, so this stops listing them back and says
@@ -595,14 +617,12 @@ function run(){
   const liveBox=`<div class="lockedsec" style="margin-top:12px"><b>Open funding right now</b> &mdash; postings you can apply to today, for your top channel.<div class="rowbtns" style="margin-top:8px">${liveLinks.join('')}</div></div>`;
 
   out.innerHTML=`
-    ${sheetHTML(scored,st)}
-    <div class="verdict"><div class="vbig">${ve}</div><div><h3>${vh}</h3><p>${vp}</p></div></div>
-    ${liveBox}
-    ${cards}
+    ${sheetHTML(scored,st,DET,[vh,vp])}
     ${lockedList}
     ${checklist}
     <div class="cta-neso"><p><b>Want the applications written for you?</b> NESO finds the specific programs that fit this profile, checks eligibility, and writes the funder-ready package \u2014 narrative, budget, and attachments.</p><a href="${NESO_CTA}" target="_blank" rel="noopener">Have NESO find &amp; write it &rarr;</a></div>`;
 
+  out.querySelectorAll('.crow').forEach(r=>{const tg=()=>{const d=out.querySelector('.drow[data-k="'+r.dataset.k+'"]');const o=!r.classList.contains('open');r.classList.toggle('open',o);d.classList.toggle('open',o);r.setAttribute('aria-expanded',o);};r.onclick=tg;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();}};});
   $('printBtn').onclick=()=>{ if(!S.pro) return openPro('The printable funding report is a Pro feature:'); window.print(); };
   $('shareBtn').onclick=()=>{const u=shareLink();if(navigator.share){navigator.share({title:'GrantFit report',url:u}).catch(()=>{});}else{try{navigator.clipboard.writeText(u);toast('Link copied: it opens this report');}catch(e){prompt('Copy this link',u);}}};
 }
@@ -662,7 +682,7 @@ $('proBtn').onclick=()=>S.pro?toast('Pro is active on this device \u2713'):openP
 const TOUR=[
  ['orgRow','Step 1 of 5','Start with <b>who you are</b> \u2014 it\u2019s the single biggest filter. Whole channels open or close on organization type alone.'],
  ['useRow','Step 2 of 5','<b>What the money is for</b> matters as much as who you are. Working capital and program funding live in completely different channels.'],
- ['certRow','Step 3 of 5','<b>Certifications are door-openers</b> \u2014 MBE/WBE, veteran, and federal small-business status unlock set-asides most applicants never see.'],
+ ['moreBox','Step 3 of 5','Under <b>More details</b>: certifications are door-openers \u2014 MBE/WBE, veteran, and federal small-business status unlock set-asides most applicants never see.'],
  ['out','Step 4 of 5','Your <b>fit scores, ranked</b> \u2014 why each channel fits, what to watch out for, and the first move. Honest reads included: sometimes the answer is a loan, not a grant.'],
  ['exBtn','Step 5 of 5','Fastest way to learn it: <b>load the example</b>, then flip one answer at a time and watch the ranking change. Nothing is saved anywhere but this device.']
 ];
